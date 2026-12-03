@@ -320,11 +320,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 const fileInput = document.getElementById('file-input');
 fileInput.addEventListener('change', loadFiles);
 
-// Also handle click on the Choose Files button
-document.getElementById('select-files-btn').addEventListener('click', function(e) {
-    e.preventDefault();
+function handleFileSelect() {
+    // On iOS Safari, directly clicking the file input works best
     fileInput.click();
-});
+}
 
 // Service worker registration
 if ('serviceWorker' in navigator) {

@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FileShare - Direct Device Transfer</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
     <link rel="stylesheet" href="style.css">
     <meta name="theme-color" content="#2196F3">
 </head>
@@ -58,19 +57,19 @@
 
                 <div class="qr-scan-section">
                     <p>Scan receiver's QR code:</p>
-                    <button class="btn btn-info" onclick="startQRScanner()" style="margin-bottom: 12px; width: 100%;">
+                    <button class="btn btn-info" onclick="startQRScanner()" style="margin-bottom: 16px; width: 100%;">
                         📷 Start QR Scanner
                     </button>
-                    <div id="qr-scanner-view" style="display: none; text-align: center; margin-bottom: 12px;">
+                    <div id="qr-scanner-view" style="display: none; text-align: center; margin-bottom: 16px;">
                         <video id="scanner-video" style="width: 100%; max-width: 400px; border-radius: 8px; background: #000;"></video>
                         <div id="scanner-canvas-container" style="position: relative; width: 100%; max-width: 400px; margin: 10px auto;">
                             <canvas id="scanner-canvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 3px solid #2196F3; border-radius: 8px;"></canvas>
                             <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #2196F3; font-weight: bold; font-size: 1.2rem; text-shadow: 0 0 5px rgba(0,0,0,0.5);">Scan QR Code</div>
                         </div>
-                        <button class="btn btn-danger" onclick="stopQRScanner()" style="margin-bottom: 10px;">Stop Scanner</button>
+                        <button class="btn btn-danger" onclick="stopQRScanner()" style="width: 100%;">Stop Scanner</button>
                     </div>
                     <input type="text" id="qr-result" placeholder="Scanned IP will appear here" readonly style="margin-bottom: 8px; width: 100%;">
-                    <p style="font-size: 0.8rem; color: #666; margin-bottom: 12px;">Or manually enter IP:</p>
+                    <p style="font-size: 0.8rem; color: #666; margin-bottom: 16px;">Or manually enter IP:</p>
                 </div>
 
                 <div class="connection-input">
@@ -82,10 +81,10 @@
                 <div class="file-input">
                     <label>Select files:</label>
                     <input type="file" id="file-input" multiple>
-                    <button class="btn btn-secondary" id="select-files-btn" onclick="document.getElementById('file-input').click()">
+                    <button class="btn btn-secondary" id="select-files-btn" onclick="handleFileSelect()">
                         Choose Files
                     </button>
-                    <p style="font-size: 0.75rem; color: #666; margin-top: 4px;">Note: iOS Safari doesn't support folder selection. Select files individually.</p>
+                    <p style="font-size: 0.75rem; color: #666; margin-top: 4px;">iOS: Tap "Choose Files" then select from Photo Library or Browse</p>
                 </div>
 
                 <div class="selected-files" id="selected-files">
