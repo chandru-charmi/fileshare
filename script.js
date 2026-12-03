@@ -136,7 +136,7 @@ function updateFileDisplay() {
     sendBtn.style.display = state.selectedFiles.length > 0 ? 'block' : 'none';
 }
 
-// Send files via HTTP POST (simple and reliable)
+// Send files via HTTP POST
 async function sendFiles() {
     if (state.selectedFiles.length === 0) {
         alert('No files selected');
@@ -149,7 +149,7 @@ async function sendFiles() {
         return;
     }
 
-    // Parse IP:port format - handle both "192.168.1.105" and "192.168.1.105:8080"
+    // Parse IP:port format
     let host = targetIp;
     let port = CONFIG.PORT;
 
@@ -239,6 +239,77 @@ function cancelReceive() {
     document.getElementById('start-receive').style.display = 'block';
 }
 
+// QR Scanner Functions
+async function startQRScanner() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' }
+        });
+
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        video.play();
+
+        const canvas = document.getElementById('scanner-canvas');
+        const canvasCtx = canvas.getContext('2d');
+
+        const videoElement = document.getElementById('scanner-video');
+        videoElement.srcObject = stream;
+        videoElement.play();
+
+        document.getElementById('qr-scanner-view').style.display = 'block';
+        document.getElementById('qr-result').placeholder = 'Scanning...';
+
+        scannerActive = true;
+
+        const scan = () => {
+            if (!scannerActive) return;
+
+            const width = videoElement.videoWidth || videoElement.videoHeight > 0 ? videoElement.videoHeight : 640;
+            const height = videoElement.videoHeight > 0 ? videoElement.videoHeight : 480;
+
+            canvas.width = width;
+            canvas.height = height;
+            canvasCtx.drawImage(videoElement, 0, 0, width, height);
+
+            try {
+                const imageData = canvasCtx.getImageData(0, 0, width, height);
+                const code = jsQR(imageData.data, width, height);
+
+                if (code) {
+                    const ip = code.data.trim();
+                    document.getElementById('qr-result').value = ip;
+                    stopQRScanner();
+                    alert('IP scanned: ' + ip + '\nYou can now click Connect to start sending files.');
+                } else {
+                    requestAnimationFrame(scan);
+                }
+            } catch (e) {
+                requestAnimationFrame(scan);
+            }
+        };
+
+        // Wait for video to be ready
+        videoElement.onloadedmetadata = () => {
+            scan();
+        };
+
+    } catch (err) {
+        alert('Camera access needed: Please allow camera access in your browser.\n\nWorkaround: Type the IP manually from the receiver device.');
+    }
+}
+
+function stopQRScanner() {
+    scannerActive = false;
+    const videoElement = document.getElementById('scanner-video');
+    if (videoElement.srcObject) {
+        const tracks = videoElement.srcObject.getTracks();
+        tracks.forEach(track => track.stop());
+    }
+    document.getElementById('qr-scanner-view').style.display = 'none';
+    document.getElementById('qr-result').placeholder = 'Scanned IP will appear here';
+}
+
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
     const ip = await getLocalIP();
@@ -271,5 +342,7 @@ window.cancelSend = cancelSend;
 window.cancelReceive = cancelReceive;
 window.connectAndSend = function() {
     sendFiles();
-};
+}
 window.copyIP = copyIP;
+window.startQRScanner = startQRScanner;
+window.stopQRScanner = stopQRScanner;
