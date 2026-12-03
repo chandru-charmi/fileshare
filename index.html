@@ -34,7 +34,7 @@
                 </div>
 
                 <div class="connection-info">
-                    <p>IP: <span id="local-ip">waiting...</span></p>
+                    <p>IP: <span id="local-ip">waiting...</span> <button class="btn btn-secondary" onclick="copyIP()" style="font-size: 0.8rem; padding: 6px 12px;">Copy</button></p>
                     <p>Port: <span id="connection-port">8080</span></p>
                 </div>
 
@@ -57,11 +57,11 @@
                 <p>Connect to the receiving device</p>
 
                 <div class="qr-scan-section">
-                    <p>Scan receiver's QR code:</p>
-                    <button class="btn btn-info" onclick="scanQRCode()" style="margin-bottom: 16px;">
-                        📷 Scan QR Code
-                    </button>
-                    <input type="text" id="qr-result" placeholder="Scanned IP will appear here" readonly style="margin-bottom: 8px; width: 100%;">
+                    <p>Show receiver's QR code:</p>
+                    <div class="qr-container" id="qr-container">
+                        <div id="qr-code"></div>
+                        <p class="code-info">Show this QR code on the receiving device</p>
+                    </div>
                     <p style="font-size: 0.8rem; color: #666; margin-bottom: 12px;">Or manually enter IP:</p>
                 </div>
 

@@ -36,9 +36,9 @@ Both devices must be:
 
 ## Technical Details
 
-- Uses WebSocket for communication
+- Uses HTTP POST for communication
 - Files sent in chunks for reliability
-- WebRTC used to detect local IP addresses
+- IP detected automatically via browser
 - Service worker for offline capability
 
 ## Hosting
