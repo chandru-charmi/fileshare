@@ -56,6 +56,15 @@
                 <h2>Send Files</h2>
                 <p>Connect to the receiving device</p>
 
+                <div class="qr-scan-section">
+                    <p>Scan receiver's QR code:</p>
+                    <button class="btn btn-info" onclick="scanQRCode()" style="margin-bottom: 16px;">
+                        📷 Scan QR Code
+                    </button>
+                    <input type="text" id="qr-result" placeholder="Scanned IP will appear here" readonly style="margin-bottom: 8px; width: 100%;">
+                    <p style="font-size: 0.8rem; color: #666; margin-bottom: 12px;">Or manually enter IP:</p>
+                </div>
+
                 <div class="connection-input">
                     <label>Enter IP address:</label>
                     <input type="text" id="target-ip" placeholder="192.168.x.x">
@@ -96,8 +105,9 @@
         </footer>
     </div>
 
-    <!-- QR Code Library -->
+    <!-- QR Code Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

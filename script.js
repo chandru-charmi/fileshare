@@ -126,7 +126,70 @@ function showSender() {
 
     getLocalIP().then(ip => {
         document.getElementById('target-ip').value = '';
+        document.getElementById('qr-result').value = '';
     });
+}
+
+// QR Code Scanner using device camera
+async function scanQRCode() {
+    const_qrInput = document.getElementById('target-ip');
+    const resultInput = document.getElementById('qr-result');
+
+    // Check for QR scanning library (jsQR)
+    if (!window.jsQR) {
+        alert('QR scanning requires the jsQR library.\n\nFor now, please:\n1. On the receiving device, open FileShare\n2. Show the QR code displayed\n3. Type or copy the IP shown below the QR code\n4. Enter it in the IP field above');
+        return;
+    }
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' }
+        });
+
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        video.play();
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        resultInput.placeholder = 'Scanning...';
+
+        const scanLoop = () => {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+            if (code) {
+                // Found QR code - extract IP
+                const ip = code.data.trim();
+                if (ip.match(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/)) {
+                    resultInput.value = ip;
+                    _qrInput.value = ip; // Auto-fill the IP field
+                    alert('IP scanned: ' + ip + '\nYou can now click Connect to start sending files.');
+                }
+            }
+
+            if (!state.cancelReceive) {
+                requestAnimationFrame(scanLoop);
+            }
+        };
+
+        scanLoop();
+
+        // Stop scanning after 30 seconds
+        setTimeout(() => {
+            stream.getTracks().forEach(track => track.stop());
+            video.pause();
+            resultInput.placeholder = 'Scanned IP will appear here';
+        }, 30000);
+
+    } catch (err) {
+        alert('Camera access needed: Please allow camera access in your browser.\n\nWorkaround: Type the IP manually from the receiver device.');
+    }
 }
 
 // WebSocket-based file transfer with optimized chunks
