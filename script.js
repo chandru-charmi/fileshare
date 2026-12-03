@@ -149,13 +149,23 @@ async function sendFiles() {
         return;
     }
 
+    // Parse IP:port format - handle both "192.168.1.105" and "192.168.1.105:8080"
+    let host = targetIp;
+    let port = CONFIG.PORT;
+
+    if (targetIp.includes(':')) {
+        const parts = targetIp.split(':');
+        host = parts[0];
+        port = parseInt(parts[1]) || CONFIG.PORT;
+    }
+
     state.cancelSend = false;
     document.getElementById('send-title').textContent = 'Sending...';
     document.getElementById('send-status').textContent = 'Connecting...';
     document.getElementById('send-progress').style.display = 'block';
 
     try {
-        const baseUrl = `http://${targetIp}:${CONFIG.PORT}`;
+        const baseUrl = `http://${host}:${port}`;
 
         for (let i = 0; i < state.selectedFiles.length; i++) {
             if (state.cancelSend) break;
@@ -190,8 +200,21 @@ async function sendFiles() {
         document.getElementById('send-title').textContent = 'Complete';
 
     } catch (error) {
-        console.error('Send error:', error);
-        alert('Error sending files: ' + error.message);
+        console.error('Send error details:', error);
+        console.error('Error type:', error.type);
+        console.error('Error message:', error.message);
+        console.error('Error name:', error.name);
+
+        let errorMsg = 'Error sending files: ' + error.message;
+        if (error.type === 'failed-to-fetch') {
+            errorMsg += '\n\nCannot connect to server. Please check:\n';
+            errorMsg += '1. Server is running: python3 server.py\n';
+            errorMsg += '2. IP address is correct: ' + host + ':' + port + '\n';
+            errorMsg += '3. Same WiFi network on all devices\n';
+            errorMsg += '4. Firewall allows port ' + port + '\n';
+            errorMsg += '5. Use http:// not https://';
+        }
+        alert(errorMsg);
     }
 }
 
