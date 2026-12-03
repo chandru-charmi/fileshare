@@ -242,41 +242,57 @@ function cancelReceive() {
 // QR Scanner Functions
 async function startQRScanner() {
     try {
+        console.log('Starting QR scanner...');
+
         const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'environment' }
+            video: { facingMode: 'environment', width: { min: 320, ideal: 640 }, height: { min: 240, ideal: 480 } }
         });
 
-        const video = document.createElement('video');
-        video.srcObject = stream;
-        video.play();
+        console.log('Camera stream obtained:', stream);
 
+        const videoElement = document.getElementById('scanner-video');
         const canvas = document.getElementById('scanner-canvas');
         const canvasCtx = canvas.getContext('2d');
 
-        const videoElement = document.getElementById('scanner-video');
         videoElement.srcObject = stream;
-        videoElement.play();
+        videoElement.setAttribute('playsinline', 'true');
+        videoElement.setAttribute('autoplay', 'true');
+        videoElement.setAttribute('muted', 'true');
+        videoElement.style.display = 'block';
 
         document.getElementById('qr-scanner-view').style.display = 'block';
         document.getElementById('qr-result').placeholder = 'Scanning...';
 
         scannerActive = true;
 
+        videoElement.onloadedmetadata = () => {
+            console.log('Video metadata loaded:', videoElement.videoWidth, 'x', videoElement.videoHeight);
+            canvas.width = videoElement.videoWidth;
+            canvas.height = videoElement.videoHeight;
+            scan();
+        };
+
+        videoElement.onplaying = () => {
+            console.log('Video playing');
+        };
+
         const scan = () => {
             if (!scannerActive) return;
 
-            const width = videoElement.videoWidth || videoElement.videoHeight > 0 ? videoElement.videoHeight : 640;
-            const height = videoElement.videoHeight > 0 ? videoElement.videoHeight : 480;
+            const videoWidth = videoElement.videoWidth || 640;
+            const videoHeight = videoElement.videoHeight || 480;
 
-            canvas.width = width;
-            canvas.height = height;
-            canvasCtx.drawImage(videoElement, 0, 0, width, height);
+            canvas.width = videoWidth;
+            canvas.height = videoHeight;
+
+            canvasCtx.drawImage(videoElement, 0, 0, videoWidth, videoHeight);
 
             try {
-                const imageData = canvasCtx.getImageData(0, 0, width, height);
-                const code = jsQR(imageData.data, width, height);
+                const imageData = canvasCtx.getImageData(0, 0, videoWidth, videoHeight);
+                const code = jsQR(imageData.data, videoWidth, videoHeight);
 
                 if (code) {
+                    console.log('QR code found:', code.data);
                     const ip = code.data.trim();
                     document.getElementById('qr-result').value = ip;
                     stopQRScanner();
@@ -285,17 +301,14 @@ async function startQRScanner() {
                     requestAnimationFrame(scan);
                 }
             } catch (e) {
+                console.log('QR scan error:', e);
                 requestAnimationFrame(scan);
             }
         };
 
-        // Wait for video to be ready
-        videoElement.onloadedmetadata = () => {
-            scan();
-        };
-
     } catch (err) {
-        alert('Camera access needed: Please allow camera access in your browser.\n\nWorkaround: Type the IP manually from the receiver device.');
+        console.error('Camera error:', err);
+        alert('Camera access needed. Please allow camera permission.\nError: ' + err.message + '\n\nWorkaround: Type the IP manually.');
     }
 }
 
