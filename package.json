@@ -1,0 +1,23 @@
+{
+  "name": "fileshare",
+  "version": "1.0.0",
+  "description": "Platform-independent file transfer website - No internet required",
+  "main": "server.py",
+  "scripts": {
+    "start": "python3 server.py",
+    "dev": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "file-transfer",
+    "peer-to-peer",
+    "webrtc",
+    "websocket",
+    "no-internet"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}

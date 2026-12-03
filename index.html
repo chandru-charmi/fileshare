@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FileShare - Direct Device Transfer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#2196F3">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📁 FileShare</h1>
+            <p>Direct device-to-device file transfer • No internet required</p>
+        </header>
+
+        <main id="main-content">
+            <section class="mode-selection" id="mode-selection">
+                <h2>Choose Mode</h2>
+                <div class="buttons">
+                    <button class="btn btn-primary" onclick="showReceiver()">Receive Files</button>
+                    <button class="btn btn-secondary" onclick="showSender()">Send Files</button>
+                </div>
+            </section>
+
+            <section class="receiver-mode" id="receiver-mode" style="display: none;">
+                <h2>Receive Files</h2>
+                <p>Show this screen on the receiving device</p>
+
+                <div class="qr-container" id="qr-container">
+                    <div id="qr-code"></div>
+                    <p class="code-info">Show this QR code on the receiving device</p>
+                </div>
+
+                <div class="connection-info">
+                    <p>IP: <span id="local-ip">waiting...</span></p>
+                    <p>Port: <span id="connection-port">8080</span></p>
+                </div>
+
+                <button class="btn btn-warning" id="start-receive" onclick="startReceiving()" style="display: none;">
+                    Start Receiving
+                </button>
+
+                <div class="receive-progress" id="receive-progress" style="display: none;">
+                    <h3>Waiting for file...</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <p id="file-info">Waiting for connection...</p>
+                    <button class="btn btn-danger" id="cancel-receive" onclick="cancelReceive()">Cancel</button>
+                </div>
+            </section>
+
+            <section class="sender-mode" id="sender-mode" style="display: none;">
+                <h2>Send Files</h2>
+                <p>Connect to the receiving device</p>
+
+                <div class="connection-input">
+                    <label>Enter IP address:</label>
+                    <input type="text" id="target-ip" placeholder="192.168.x.x">
+                    <button class="btn btn-info" onclick="connectAndSend()">Connect</button>
+                </div>
+
+                <div class="file-input">
+                    <label>Select files:</label>
+                    <input type="file" id="file-input" multiple webkitdirectory directory>
+                    <button class="btn btn-secondary" id="select-files-btn" onclick="document.getElementById('file-input').click()">
+                        Choose Files
+                    </button>
+                </div>
+
+                <div class="selected-files" id="selected-files">
+                    <h3>Selected Files (<span id="file-count">0</span>)</h3>
+                    <ul id="files-list"></ul>
+                    <p class="total-size">Total size: <span id="total-size">0 MB</span></p>
+                </div>
+
+                <div class="send-progress" id="send-progress" style="display: none;">
+                    <h3 id="send-title">Sending...</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="send-progress-fill"></div>
+                    </div>
+                    <p id="send-status">Preparing...</p>
+                    <button class="btn btn-danger" id="cancel-send" onclick="cancelSend()">Cancel</button>
+                </div>
+
+                <button class="btn btn-success" id="send-files-btn" onclick="sendFiles()" style="display: none;">
+                    Send Files
+                </button>
+            </section>
+        </main>
+
+        <footer>
+            <p>FileShare - Direct P2P File Transfer • Works on iPhone, Android, Windows, macOS, Linux</p>
+        </footer>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
