@@ -73,10 +73,11 @@
 
                 <div class="file-input">
                     <label>Select files:</label>
-                    <input type="file" id="file-input" multiple webkitdirectory directory>
+                    <input type="file" id="file-input" multiple>
                     <button class="btn btn-secondary" id="select-files-btn" onclick="document.getElementById('file-input').click()">
                         Choose Files
                     </button>
+                    <p style="font-size: 0.75rem; color: #666; margin-top: 4px;">Note: iOS Safari doesn't support folder selection. Select files individually.</p>
                 </div>
 
                 <div class="selected-files" id="selected-files">
